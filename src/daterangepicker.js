@@ -2995,11 +2995,11 @@ class DateRangePicker {
             }
          }
       } else {
-         const startDate = typeof this.altFormat === 'function' ? this.altFormat(this.#startDate) : this.toFormat(this.#startDate, this.altFormat);
+         const startDate = typeof this.altFormat === 'function' ? this.altFormat(this.#startDate) : this.#startDate.toFormat(this.altFormat);
          if (this.singleDatePicker) {
             this.altInput.value = startDate;
          } else if (this.#endDate) {
-            const endDate = typeof this.altFormat === 'function' ? this.altFormat(this.#endDate) : this.toFormat(this.#endDate, this.altFormat);
+            const endDate = typeof this.altFormat === 'function' ? this.altFormat(this.#endDate) : this.#endDate.toFormat(this.altFormat);
             if (Array.isArray(this.altInput)) {
                this.altInput[0].value = startDate;
                this.altInput[1].value = endDate;
@@ -3008,7 +3008,7 @@ class DateRangePicker {
                if (typeof this.altFormat === 'function') {
                   this.altInput.value = this.altFormat(interval);
                } else {
-                  this.altInput.value = this.toFormat(interval, this.altFormat, { separator: '/' });
+                  this.altInput.value = interval.toFormat(this.altFormat, { separator: '/' });
                }
             }
          }
