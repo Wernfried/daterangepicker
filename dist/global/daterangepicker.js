@@ -821,7 +821,7 @@ var DateRangePicker = (function(exports, luxon2) {
         return this.setRange(startDate, this.#endDate, updateView);
       const oldDate = this.#startDate;
       let newDate = this.parseDate(startDate);
-      if (newDate.equals(oldDate))
+      if (oldDate && newDate.equals(oldDate))
         return null;
       const violations = this.validateInput([newDate, null], true);
       if (violations != null) {
@@ -877,7 +877,7 @@ var DateRangePicker = (function(exports, luxon2) {
         this.#endDate = this.#startDate;
       const oldDate = [this.#startDate, this.#endDate];
       let newDate = [this.parseDate(startDate), this.parseDate(endDate)];
-      if (oldDate[0].equals(newDate[0]) && oldDate[1].equals(newDate[1]) || newDate[0] > newDate[1])
+      if (oldDate[0] && oldDate[1] && oldDate[0].equals(newDate[0]) && oldDate[1].equals(newDate[1]) || newDate[0] > newDate[1])
         return;
       const violations = this.validateInput([newDate[0], newDate[1]], true);
       if (violations != null) {
