@@ -115,7 +115,7 @@ class DateRangePicker {
       * @property {function|string|object} altFormat - The output format used for `altInput`.<br>
       * Either a string of {@link https://moment.github.io/luxon/#/formatting?id=table-of-tokens|Format tokens} or 
       * {@link https://moment.github.io/luxon/api-docs/index.html#datetimetoiso|DateTime.toISO()} opts object or a function.<br>
-      * Default: `{format: 'extended', precision: <derived from timePickerStepSize>, includeOffset: false}`<br>
+      * Default: `{format: 'basic', precision: <derived from timePickerStepSize>, includeOffset: false}`<br>
       * Examples: `"yyyy:MM:dd'T'HH:mm"`<br>
       * `(date) => date.toUnixInteger()` for singleDatePicker: true or altInput[]<br>
       * `(interval) => interval.toISO('yyyy:MM:dd', {separator: '..'})` for singleDatePicker: false and single altInput
