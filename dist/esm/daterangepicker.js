@@ -830,7 +830,7 @@ class DateRangePicker {
         return violations;
       }
     }
-    const monthChange = !this.#startDate.hasSame(newDate, "month");
+    const monthChange = !this.#startDate?.hasSame(newDate, "month");
     this.#startDate = newDate;
     this.#endDate = this.#startDate;
     if (!this.timePicker) {
@@ -887,7 +887,7 @@ class DateRangePicker {
         return violations;
       }
     }
-    const monthChange = !this.#startDate.hasSame(newDate[0], "month") || !this.#endDate.hasSame(newDate[1], "month");
+    const monthChange = !this.#startDate?.hasSame(newDate[0], "month") || !this.#endDate?.hasSame(newDate[1], "month");
     this.#startDate = newDate[0];
     this.#endDate = newDate[1];
     if (!this.timePicker) {
@@ -2003,7 +2003,7 @@ class DateRangePicker {
       this.showCalendars();
     } else {
       let newDate = this.ranges[label];
-      const monthChange = !this.#startDate.hasSame(newDate[0], "month") || !this.#endDate.hasSame(newDate[1], "month");
+      const monthChange = !this.#startDate?.hasSame(newDate[0], "month") || !this.#endDate?.hasSame(newDate[1], "month");
       this.#startDate = newDate[0];
       this.#endDate = newDate[1];
       if (!this.timePicker) {
