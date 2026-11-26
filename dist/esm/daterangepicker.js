@@ -1804,6 +1804,10 @@ class DateRangePicker {
       this.#endDate = this.oldEndDate;
     }
     this.updateElement();
+    if (this.#startDate == null && this.isInputText && this.element.value !== "") {
+      this.element.value = "";
+      this.element.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     const event = this.triggerEvent(this.#events.onBeforeHide);
     if (event.defaultPrevented)
       return;
@@ -2271,8 +2275,11 @@ class DateRangePicker {
   }
   /* #endregion */
   /**
-  * Update the picker with value from `<input>` element.<br> 
+  * Update the picker with value from `<input>` element.<br>
   * Input values must be given in format of `locale.format`. Invalid values are handled by `violate` Event<br>
+  * An empty `<input>` clears the selected dates, see {@link #DateRangePicker+clearDate|clearDate}.
+  * Input which cannot be parsed (e.g. incomplete while typing) shows the picker.<br>
+  * A valid date updates `altInput` immediately (independent from `autoUpdateInput`), so `<input>` and `altInput` always show the same date.<br>
   * Does not work for `locale.formatInterval: true` due to missing `Interval.fromFormat()` method in luxon. As workaround use the example below.
   * @emits "inputChange"
   * @private
@@ -2289,14 +2296,21 @@ class DateRangePicker {
   */
   elementChanged() {
     if (!this.isInputText) return;
-    if (!this.element.value.length) return;
+    if (!this.element.value.length) {
+      this.clearDate();
+      return;
+    }
     const format = typeof this.locale.format === "string" ? this.locale.format : DateTime.parseFormatForOpts(this.locale.format);
     const dateString = this.element.value.split(this.locale.separator);
     let monthChange = false;
     if (this.singleDatePicker) {
       let newDate = DateTime.fromFormat(this.element.value, format, { locale: DateTime.now().locale });
       const oldDate = this.#startDate;
-      if (!newDate.isValid || oldDate.equals(newDate))
+      if (!newDate.isValid) {
+        this.show();
+        return;
+      }
+      if (oldDate && oldDate.equals(newDate))
         return;
       const violations = this.validateInput([newDate, null], true);
       if (violations != null) {
@@ -2306,7 +2320,7 @@ class DateRangePicker {
           return;
         }
       }
-      monthChange = !this.#startDate.hasSame(newDate, "month");
+      monthChange = !this.#startDate?.hasSame(newDate, "month");
       this.#startDate = newDate;
       this.#endDate = this.#startDate;
       if (!this.timePicker) {
@@ -2316,7 +2330,11 @@ class DateRangePicker {
     } else if (!this.singleDatePicker && dateString.length === 2) {
       const newDate = [0, 1].map((i) => DateTime.fromFormat(dateString[i], format, { locale: DateTime.now().locale }));
       const oldDate = [this.#startDate, this.#endDate];
-      if (!newDate[0].isValid || !newDate[1].isValid || (oldDate[0].equals(newDate[0]) && oldDate[1].equals(newDate[1]) || newDate[0] > newDate[1]))
+      if (!newDate[0].isValid || !newDate[1].isValid || newDate[0] > newDate[1]) {
+        this.show();
+        return;
+      }
+      if (oldDate[0] && oldDate[1] && oldDate[0].equals(newDate[0]) && oldDate[1].equals(newDate[1]))
         return;
       const violations = this.validateInput([newDate[0], newDate[1]], true);
       if (violations != null) {
@@ -2327,7 +2345,7 @@ class DateRangePicker {
           return;
         }
       }
-      monthChange = !this.#startDate.hasSame(newDate[0], "month") || !this.#endDate.hasSame(newDate[1], "month");
+      monthChange = !this.#startDate?.hasSame(newDate[0], "month") || !this.#endDate?.hasSame(newDate[1], "month");
       this.#startDate = newDate[0];
       this.#endDate = newDate[1];
       if (!this.timePicker) {
@@ -2335,6 +2353,7 @@ class DateRangePicker {
         this.#endDate = this.#endDate.endOf("day");
       }
     } else {
+      this.show();
       return;
     }
     this.updateView(monthChange);
